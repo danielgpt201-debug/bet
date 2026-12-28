@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Money Tracker</title>
+<style>
+  body { margin:0; padding:24px 14px; background:#0f172a; color:#f1f5f9; font-family:system-ui,sans-serif; }
+  main { max-width:620px; margin:auto; }
+  h1 { text-align:center; margin:0 0 4px; }
+  .note { text-align:center; color:#94a3b8; margin:0 0 20px; }
+  .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:16px; }
+  .card { background:#1e293b; border-radius:12px; padding:12px; text-align:center; }
+  .card small { display:block; color:#94a3b8; }
+  .card b { font-size:1.15rem; color:#4ade80; }
+  input { width:100%; box-sizing:border-box; padding:12px; border-radius:10px; border:1px solid #334155; background:#1e293b; color:inherit; font-size:1rem; margin-bottom:12px; }
+  .row { background:#1e293b; border-radius:12px; padding:12px 14px; margin-bottom:8px; }
+  .top { display:flex; justify-content:space-between; margin-bottom:8px; }
+  .money { font-weight:bold; color:#4ade80; }
+  .bar { height:8px; background:#334155; border-radius:8px; overflow:hidden; }
+  .fill { height:100%; background:linear-gradient(90deg,#22c55e,#a3e635); }
+  .first { border:2px solid #facc15; }
+  .me { border:2px solid #38bdf8; }
+</style>
+</head>
+<body>
+<main>
+  <h1>💰 Money Tracker</h1>
+  <p class="note">Just for fun. All numbers are fake.</p>
+  <div class="cards">
+    <div class="card"><small>Total</small><b id="total"></b></div>
+    <div class="card"><small>Average</small><b id="avg"></b></div>
+    <div class="card"><small>Leader</small><b id="leader"></b></div>
+  </div>
+  <input id="search" placeholder="Search a name...">
+  <div id="list"></div>
+</main>
+<script>
+  const people = [
+    ["Will",48720], ["Martin",45980], ["Misi",43610], ["Leo",41250],
+    ["Lucas",38940], ["Lars",36480], ["Henry",34150], ["Joni",31870],
+    ["Andi",29430], ["Kabir",27190], ["Michael",24860], ["Aaron",21740],
+    ["Daniel",18560]
+  ];
+  people.sort((a,b) => b[1] - a[1]);
+
+  const money = n => "$" + n.toLocaleString("en-US");
+  const total = people.reduce((sum,p) => sum + p[1], 0);
+  document.getElementById("total").textContent = money(total);
+  document.getElementById("avg").textContent = money(Math.round(total / people.length));
+  document.getElementById("leader").textContent = people[0][0];
+
+  function show(filter = "") {
+    const medals = ["🥇","🥈","🥉"];
+    document.getElementById("list").innerHTML = people.map(([name,amount], i) => {
+      if (!name.toLowerCase().includes(filter.toLowerCase())) return "";
+      const style = i === 0 ? "first" : name === "Daniel" ? "me" : "";
+      return `<div class="row ${style}">
+        <div class="top">
+          <span>${medals[i] || "#" + (i+1)} ${name}${name === "Daniel" ? " (me)" : ""}</span>
+          <span class="money">${money(amount)}</span>
+        </div>
+        <div class="bar"><div class="fill" style="width:${amount / people[0][1] * 100}%"></div></div>
+      </div>`;
+    }).join("");
+  }
+
+  document.getElementById("search").addEventListener("input", e => show(e.target.value));
+  show();
+</script>
+</body>
+</html>
