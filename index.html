@@ -6,110 +6,49 @@
 <title>The Money Board</title>
 <style>
   * { box-sizing:border-box; margin:0; padding:0; }
-  html { scroll-behavior:smooth; }
   body { background:#0b1020; color:#eef2ff; font-family:system-ui,sans-serif; line-height:1.5; }
-  nav { position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; padding:14px 6%; background:#0b1020ee; border-bottom:1px solid #27304d; }
-  nav a { color:#c7d2fe; text-decoration:none; margin-left:16px; }
-  header { text-align:center; padding:80px 20px; background:radial-gradient(circle at top,#3730a3,#0b1020 70%); }
-  header h1 { font-size:clamp(2.4rem,8vw,4.5rem); }
-  header p { color:#c7d2fe; max-width:520px; margin:12px auto 28px; }
-  .btn { background:#4ade80; color:#052e16; padding:12px 24px; border-radius:99px; text-decoration:none; font-weight:bold; }
-  section { max-width:960px; margin:auto; padding:50px 20px; }
-  h2 { text-align:center; margin-bottom:24px; font-size:2rem; }
-  .stats,.grid { display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); }
-  .box { background:#161d35; border:1px solid #27304d; border-radius:18px; padding:20px; transition:.2s; }
-  .box:hover { transform:translateY(-4px); border-color:#818cf8; }
-  .stats .box { text-align:center; }
-  .big { font-size:1.6rem; font-weight:bold; color:#4ade80; }
+  nav { position:sticky; top:0; display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; padding:14px 5%; background:#111831; border-bottom:1px solid #27304d; }
+  button, input, select { font:inherit; color:inherit; background:#161d35; border:1px solid #27304d; border-radius:10px; padding:8px 14px; }
+  button { cursor:pointer; }
+  button.on { background:#4ade80; color:#052e16; font-weight:bold; }
+  main { max-width:900px; margin:auto; padding:28px 16px; }
+  .page { display:none; }
+  .page.on { display:block; }
+  h1 { font-size:clamp(2rem,7vw,3.4rem); text-align:center; }
+  h2 { margin:8px 0 14px; }
+  .center { text-align:center; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin:16px 0; }
+  .card { background:#161d35; border:1px solid #27304d; border-radius:16px; padding:16px; }
+  .gold { border:2px solid #facc15; }
   .muted { color:#a5b4cf; }
-  .podium { display:flex; align-items:flex-end; justify-content:center; gap:10px; text-align:center; }
-  .step { flex:1; max-width:200px; border-radius:16px 16px 0 0; padding:16px 6px; color:#111827; font-weight:bold; }
-  .step span { display:block; font-size:2.2rem; }
-  input { width:100%; padding:14px; margin-bottom:18px; border-radius:12px; border:1px solid #27304d; background:#161d35; color:inherit; font-size:1rem; }
-  .bar { height:8px; margin-top:12px; background:#27304d; border-radius:8px; overflow:hidden; }
-  .fill { height:100%; background:linear-gradient(90deg,#22c55e,#a3e635); }
-  footer { text-align:center; padding:30px; border-top:1px solid #27304d; color:#a5b4cf; }
+  .big { font-size:1.6rem; font-weight:bold; }
+  .up { color:#4ade80; }
+  .down { color:#f87171; }
+  table { width:100%; border-collapse:collapse; margin-top:10px; }
+  td, th { padding:10px 6px; border-bottom:1px solid #27304d; text-align:left; }
+  .wide { width:100%; }
+  #chart { display:flex; align-items:flex-end; gap:10px; height:220px; margin-top:12px; }
+  #chart div { flex:1; text-align:center; font-size:12px; }
+  #chart i { display:block; background:#4ade80; border-radius:6px 6px 0 0; }
+  footer { text-align:center; padding:24px; color:#a5b4cf; }
 </style>
 </head>
 <body>
 <nav>
   <strong>💰 The Money Board</strong>
-  <div><a href="#top3">Top 3</a><a href="#board">Everyone</a><a href="#about">About</a></div>
+  <div id="nav"></div>
 </nav>
 
-<header>
-  <h1>Who's on top?</h1>
-  <p>13 players, one leaderboard. See who's leading, who's climbing and who has some catching up to do.</p>
-  <a class="btn" href="#board">See the rankings</a>
-</header>
+<main>
+  <section class="page on" id="home">
+    <h1>Who's on top?</h1>
+    <p class="center muted">13 players. One leaderboard.</p>
+    <div class="grid" id="stats"></div>
+    <h2>🏆 Top 3</h2>
+    <div class="grid" id="podium"></div>
+  </section>
 
-<section><div class="stats" id="stats"></div></section>
-
-<section id="top3">
-  <h2>🏆 Top 3</h2>
-  <div class="podium" id="podium"></div>
-</section>
-
-<section id="board">
-  <h2>Full Rankings</h2>
-  <input id="search" placeholder="Search a name...">
-  <div class="grid" id="list"></div>
-</section>
-
-<section id="about">
-  <h2>About</h2>
-  <div class="box">
-    <p>The Money Board is a just-for-fun tracker for our group. It ranks everyone by money, from first place to last. All the numbers and descriptions are made up.</p>
-  </div>
-</section>
-
-<footer>The Money Board · Fake data, real bragging rights</footer>
-
-<script>
-  const people = [
-    ["Will",48720,"The one to beat. Sitting comfortably at the top of the board."],
-    ["Martin",45980,"Right behind Will and close enough to make him nervous."],
-    ["Misi",43610,"Holds the last podium spot with a strong total."],
-    ["Leo",41250,"Just off the podium and looking to break in."],
-    ["Lucas",38940,"Steady and solid, always in the mix."],
-    ["Lars",36480,"Quietly building up a nice pile."],
-    ["Henry",34150,"Right in the middle of the pack with room to jump."],
-    ["Joni",31870,"A couple of good weeks away from the top half."],
-    ["Andi",29430,"Closing in on the 30k club."],
-    ["Kabir",27190,"Warming up and ready for a comeback."],
-    ["Michael",24860,"Playing the long game. Very long."],
-    ["Aaron",21740,"Just staying ahead of last place, for now."],
-    ["Daniel",18560,"The underdog. The only way from here is up."]
-  ];
-  people.sort((a,b) => b[1] - a[1]);
-
-  const $ = id => document.getElementById(id);
-  const money = n => "$" + n.toLocaleString("en-US");
-  const total = people.reduce((s,p) => s + p[1], 0);
-
-  $("stats").innerHTML = [
-    ["Total money", money(total)],
-    ["Average", money(Math.round(total / people.length))],
-    ["First to last gap", money(people[0][1] - people[people.length-1][1])]
-  ].map(([label,value]) => `<div class="box"><div class="muted">${label}</div><div class="big">${value}</div></div>`).join("");
-
-  $("podium").innerHTML = [[1,150,"#cbd5e1","🥈"],[0,200,"#facc15","🥇"],[2,120,"#fb923c","🥉"]]
-    .map(([i,height,color,medal]) => `<div class="step" style="height:${height}px;background:${color}"><span>${medal}</span>${people[i][0]}<br>${money(people[i][1])}</div>`).join("");
-
-  function show(filter = "") {
-    $("list").innerHTML = people.map(([name,amount,text], i) =>
-      name.toLowerCase().includes(filter.toLowerCase()) ? `
-      <div class="box">
-        <div class="muted">#${i+1}</div>
-        <h3>${name}</h3>
-        <div class="big">${money(amount)}</div>
-        <p class="muted">${text}</p>
-        <div class="bar"><div class="fill" style="width:${amount / people[0][1] * 100}%"></div></div>
-      </div>` : "").join("");
-  }
-
-  $("search").addEventListener("input", e => show(e.target.value));
-  show();
-</script>
-</body>
-</html>
+  <section class="page" id="board">
+    <h2>Leaderboard</h2>
+    <input class="wide" id="search" placeholder="Search a name...">
+    <table>
