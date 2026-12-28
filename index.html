@@ -3,69 +3,112 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Money Tracker</title>
+<title>The Money Board</title>
 <style>
-  body { margin:0; padding:24px 14px; background:#0f172a; color:#f1f5f9; font-family:system-ui,sans-serif; }
-  main { max-width:620px; margin:auto; }
-  h1 { text-align:center; margin:0 0 4px; }
-  .note { text-align:center; color:#94a3b8; margin:0 0 20px; }
-  .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:16px; }
-  .card { background:#1e293b; border-radius:12px; padding:12px; text-align:center; }
-  .card small { display:block; color:#94a3b8; }
-  .card b { font-size:1.15rem; color:#4ade80; }
-  input { width:100%; box-sizing:border-box; padding:12px; border-radius:10px; border:1px solid #334155; background:#1e293b; color:inherit; font-size:1rem; margin-bottom:12px; }
-  .row { background:#1e293b; border-radius:12px; padding:12px 14px; margin-bottom:8px; }
-  .top { display:flex; justify-content:space-between; margin-bottom:8px; }
-  .money { font-weight:bold; color:#4ade80; }
-  .bar { height:8px; background:#334155; border-radius:8px; overflow:hidden; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { scroll-behavior:smooth; }
+  body { background:#0b1020; color:#eef2ff; font-family:system-ui,sans-serif; line-height:1.5; }
+  nav { position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; padding:14px 6%; background:#0b1020ee; border-bottom:1px solid #27304d; }
+  nav a { color:#c7d2fe; text-decoration:none; margin-left:16px; }
+  header { text-align:center; padding:80px 20px; background:radial-gradient(circle at top,#3730a3,#0b1020 70%); }
+  header h1 { font-size:clamp(2.4rem,8vw,4.5rem); }
+  header p { color:#c7d2fe; max-width:520px; margin:12px auto 28px; }
+  .btn { background:#4ade80; color:#052e16; padding:12px 24px; border-radius:99px; text-decoration:none; font-weight:bold; }
+  section { max-width:960px; margin:auto; padding:50px 20px; }
+  h2 { text-align:center; margin-bottom:24px; font-size:2rem; }
+  .stats,.grid { display:grid; gap:14px; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); }
+  .box { background:#161d35; border:1px solid #27304d; border-radius:18px; padding:20px; transition:.2s; }
+  .box:hover { transform:translateY(-4px); border-color:#818cf8; }
+  .stats .box { text-align:center; }
+  .big { font-size:1.6rem; font-weight:bold; color:#4ade80; }
+  .muted { color:#a5b4cf; }
+  .podium { display:flex; align-items:flex-end; justify-content:center; gap:10px; text-align:center; }
+  .step { flex:1; max-width:200px; border-radius:16px 16px 0 0; padding:16px 6px; color:#111827; font-weight:bold; }
+  .step span { display:block; font-size:2.2rem; }
+  input { width:100%; padding:14px; margin-bottom:18px; border-radius:12px; border:1px solid #27304d; background:#161d35; color:inherit; font-size:1rem; }
+  .bar { height:8px; margin-top:12px; background:#27304d; border-radius:8px; overflow:hidden; }
   .fill { height:100%; background:linear-gradient(90deg,#22c55e,#a3e635); }
-  .first { border:2px solid #facc15; }
-  .me { border:2px solid #38bdf8; }
+  footer { text-align:center; padding:30px; border-top:1px solid #27304d; color:#a5b4cf; }
 </style>
 </head>
 <body>
-<main>
-  <h1>💰 Money Tracker</h1>
-  <p class="note">Just for fun. All numbers are fake.</p>
-  <div class="cards">
-    <div class="card"><small>Total</small><b id="total"></b></div>
-    <div class="card"><small>Average</small><b id="avg"></b></div>
-    <div class="card"><small>Leader</small><b id="leader"></b></div>
-  </div>
+<nav>
+  <strong>💰 The Money Board</strong>
+  <div><a href="#top3">Top 3</a><a href="#board">Everyone</a><a href="#about">About</a></div>
+</nav>
+
+<header>
+  <h1>Who's on top?</h1>
+  <p>13 players, one leaderboard. See who's leading, who's climbing and who has some catching up to do.</p>
+  <a class="btn" href="#board">See the rankings</a>
+</header>
+
+<section><div class="stats" id="stats"></div></section>
+
+<section id="top3">
+  <h2>🏆 Top 3</h2>
+  <div class="podium" id="podium"></div>
+</section>
+
+<section id="board">
+  <h2>Full Rankings</h2>
   <input id="search" placeholder="Search a name...">
-  <div id="list"></div>
-</main>
+  <div class="grid" id="list"></div>
+</section>
+
+<section id="about">
+  <h2>About</h2>
+  <div class="box">
+    <p>The Money Board is a just-for-fun tracker for our group. It ranks everyone by money, from first place to last. All the numbers and descriptions are made up.</p>
+  </div>
+</section>
+
+<footer>The Money Board · Fake data, real bragging rights</footer>
+
 <script>
   const people = [
-    ["Will",48720], ["Martin",45980], ["Misi",43610], ["Leo",41250],
-    ["Lucas",38940], ["Lars",36480], ["Henry",34150], ["Joni",31870],
-    ["Andi",29430], ["Kabir",27190], ["Michael",24860], ["Aaron",21740],
-    ["Daniel",18560]
+    ["Will",48720,"The one to beat. Sitting comfortably at the top of the board."],
+    ["Martin",45980,"Right behind Will and close enough to make him nervous."],
+    ["Misi",43610,"Holds the last podium spot with a strong total."],
+    ["Leo",41250,"Just off the podium and looking to break in."],
+    ["Lucas",38940,"Steady and solid, always in the mix."],
+    ["Lars",36480,"Quietly building up a nice pile."],
+    ["Henry",34150,"Right in the middle of the pack with room to jump."],
+    ["Joni",31870,"A couple of good weeks away from the top half."],
+    ["Andi",29430,"Closing in on the 30k club."],
+    ["Kabir",27190,"Warming up and ready for a comeback."],
+    ["Michael",24860,"Playing the long game. Very long."],
+    ["Aaron",21740,"Just staying ahead of last place, for now."],
+    ["Daniel",18560,"The underdog. The only way from here is up."]
   ];
   people.sort((a,b) => b[1] - a[1]);
 
+  const $ = id => document.getElementById(id);
   const money = n => "$" + n.toLocaleString("en-US");
-  const total = people.reduce((sum,p) => sum + p[1], 0);
-  document.getElementById("total").textContent = money(total);
-  document.getElementById("avg").textContent = money(Math.round(total / people.length));
-  document.getElementById("leader").textContent = people[0][0];
+  const total = people.reduce((s,p) => s + p[1], 0);
+
+  $("stats").innerHTML = [
+    ["Total money", money(total)],
+    ["Average", money(Math.round(total / people.length))],
+    ["First to last gap", money(people[0][1] - people[people.length-1][1])]
+  ].map(([label,value]) => `<div class="box"><div class="muted">${label}</div><div class="big">${value}</div></div>`).join("");
+
+  $("podium").innerHTML = [[1,150,"#cbd5e1","🥈"],[0,200,"#facc15","🥇"],[2,120,"#fb923c","🥉"]]
+    .map(([i,height,color,medal]) => `<div class="step" style="height:${height}px;background:${color}"><span>${medal}</span>${people[i][0]}<br>${money(people[i][1])}</div>`).join("");
 
   function show(filter = "") {
-    const medals = ["🥇","🥈","🥉"];
-    document.getElementById("list").innerHTML = people.map(([name,amount], i) => {
-      if (!name.toLowerCase().includes(filter.toLowerCase())) return "";
-      const style = i === 0 ? "first" : name === "Daniel" ? "me" : "";
-      return `<div class="row ${style}">
-        <div class="top">
-          <span>${medals[i] || "#" + (i+1)} ${name}${name === "Daniel" ? " (me)" : ""}</span>
-          <span class="money">${money(amount)}</span>
-        </div>
+    $("list").innerHTML = people.map(([name,amount,text], i) =>
+      name.toLowerCase().includes(filter.toLowerCase()) ? `
+      <div class="box">
+        <div class="muted">#${i+1}</div>
+        <h3>${name}</h3>
+        <div class="big">${money(amount)}</div>
+        <p class="muted">${text}</p>
         <div class="bar"><div class="fill" style="width:${amount / people[0][1] * 100}%"></div></div>
-      </div>`;
-    }).join("");
+      </div>` : "").join("");
   }
 
-  document.getElementById("search").addEventListener("input", e => show(e.target.value));
+  $("search").addEventListener("input", e => show(e.target.value));
   show();
 </script>
 </body>
