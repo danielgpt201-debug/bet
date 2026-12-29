@@ -52,3 +52,149 @@
     <h2>Leaderboard</h2>
     <input class="wide" id="search" placeholder="Search a name...">
     <table>
+      <thead><tr><th>Rank</th><th>Name</th><th>This week</th><th>Money</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </section>
+
+  <section class="page" id="track">
+    <h2>Tracker</h2>
+    <div class="card">
+      <select id="who"></select>
+      <input id="amount" type="number" placeholder="Amount (- to subtract)">
+      <button id="add">Add entry</button>
+      <p class="muted" id="msg"></p>
+      <div id="chart"></div>
+    </div>
+    <h2>Recent activity</h2>
+    <table><tbody id="log"></tbody></table>
+    <p style="margin-top:14px"><button id="reset">Reset everything</button></p>
+  </section>
+
+  <section class="page" id="players">
+    <h2>Players</h2>
+    <div class="grid" id="profiles"></div>
+  </section>
+
+  <section class="page" id="about">
+    <h2>About</h2>
+    <div class="card">The Money Board ranks our group by money and tracks how each total changes. Everything on it is made up, just for fun.</div>
+  </section>
+</main>
+<footer>The Money Board · All data is fake</footer>
+
+<script>
+  // name, money, change this week, description
+  const start = [
+    ["Will",48720,2150,"The one to beat, sitting at the top."],
+    ["Martin",45980,3020,"Close enough to make Will nervous."],
+    ["Misi",43610,1480,"Holding the last podium spot."],
+    ["Leo",41250,2660,"Looking to break into the top 3."],
+    ["Lucas",38940,890,"Steady and always in the mix."],
+    ["Lars",36480,1720,"Quietly building up a nice pile."],
+    ["Henry",34150,-640,"Had a slow week but still mid pack."],
+    ["Joni",31870,1310,"A couple of good weeks from the top half."],
+    ["Andi",29430,2040,"Closing in on the 30k club."],
+    ["Kabir",27190,-380,"Ready for a comeback."],
+    ["Michael",24860,760,"Playing the long game."],
+    ["Aaron",21740,540,"Staying ahead of last place."],
+    ["Daniel",18560,1190,"The underdog with room to climb."]
+  ];
+
+  function fresh() {
+    return {
+      people: start.map(([name,money,week,text], i) => {
+        const past = [0.7,0.76,0.83,0.89].map((f,k) => Math.round(money * (f + ((i+k)%3) * 0.012) / 10) * 10);
+        return { name, money, week, text, history:[...past, money - week, money] };
+      }),
+      log: [["Martin",3020],["Leo",2660],["Will",2150],["Kabir",-380]]
+    };
+  }
+
+  let data;
+  try { data = JSON.parse(localStorage.getItem("moneyBoard")); } catch (e) {}
+  data = data || fresh();
+
+  const $ = id => document.getElementById(id);
+  const usd = n => (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString("en-US");
+  const change = n => `<span class="${n < 0 ? "down" : "up"}">${n < 0 ? "" : "+"}${usd(n)}</span>`;
+  const ranked = () => [...data.people].sort((a,b) => b.money - a.money);
+
+  function save() {
+    try { localStorage.setItem("moneyBoard", JSON.stringify(data)); } catch (e) {}
+  }
+
+  function chart() {
+    const p = data.people[$("who").value];
+    const max = Math.max(...p.history, 1);
+    $("chart").innerHTML = p.history.map((v,i) =>
+      `<div>${(v/1000).toFixed(1)}k<i style="height:${v / max * 170}px"></i>W${i+1}</div>`).join("");
+  }
+
+  function render() {
+    const list = ranked();
+    const total = list.reduce((s,p) => s + p.money, 0);
+    const climber = [...list].sort((a,b) => b.week - a.week)[0];
+
+    $("stats").innerHTML = [
+      ["Total money", usd(total)],
+      ["Average", usd(Math.round(total / list.length))],
+      ["Biggest climber", climber.name]
+    ].map(([a,b]) => `<div class="card center"><div class="muted">${a}</div><div class="big">${b}</div></div>`).join("");
+
+    $("podium").innerHTML = list.slice(0,3).map((p,i) =>
+      `<div class="card center ${i === 0 ? "gold" : ""}"><div class="big">${["🥇","🥈","🥉"][i]} ${p.name}</div><div class="up big">${usd(p.money)}</div><p class="muted">${p.text}</p></div>`).join("");
+
+    const q = $("search").value.toLowerCase();
+    $("rows").innerHTML = list.map((p,i) => p.name.toLowerCase().includes(q)
+      ? `<tr><td>${i+1}</td><td>${p.name}</td><td>${change(p.week)}</td><td>${usd(p.money)}</td></tr>` : "").join("");
+
+    $("profiles").innerHTML = list.map((p,i) =>
+      `<div class="card"><div class="muted">Rank ${i+1}</div><h3>${p.name}</h3><div class="big">${usd(p.money)}</div><p class="muted">${p.text}</p>${change(p.week)} this week</div>`).join("");
+
+    $("log").innerHTML = data.log.slice(0,8).map(([n,v]) => `<tr><td>${n}</td><td>${change(v)}</td></tr>`).join("");
+    chart();
+  }
+
+  [["home","Home"],["board","Leaderboard"],["track","Tracker"],["players","Players"],["about","About"]]
+    .forEach(([id,label], i) => {
+      const b = document.createElement("button");
+      b.textContent = label;
+      if (i === 0) b.className = "on";
+      b.onclick = () => {
+        document.querySelectorAll(".page").forEach(s => s.classList.toggle("on", s.id === id));
+        document.querySelectorAll("#nav button").forEach(x => x.classList.toggle("on", x === b));
+      };
+      $("nav").appendChild(b);
+    });
+
+  $("who").innerHTML = data.people.map((p,i) => `<option value="${i}">${p.name}</option>`).join("");
+  $("who").onchange = chart;
+  $("search").oninput = render;
+
+  $("add").onclick = () => {
+    const v = Math.round(Number($("amount").value));
+    const p = data.people[$("who").value];
+    if (!v) { $("msg").textContent = "Enter an amount first."; return; }
+    if (p.money + v < 0) { $("msg").textContent = "That would go below $0."; return; }
+    p.money += v;
+    p.week += v;
+    p.history[5] = p.money;
+    data.log.unshift([p.name, v]);
+    $("amount").value = "";
+    $("msg").textContent = `${p.name} is now at ${usd(p.money)}.`;
+    save();
+    render();
+  };
+
+  $("reset").onclick = () => {
+    data = fresh();
+    save();
+    $("msg").textContent = "Reset done.";
+    render();
+  };
+
+  render();
+</script>
+</body>
+</html>
