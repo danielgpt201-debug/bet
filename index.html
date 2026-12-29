@@ -41,7 +41,35 @@
 
 <main>
   <section class="page on" id="home">
-    <h1>Who's on top?</h1>
+    <div style="text-align:center;margin-bottom:32px;padding:24px 10px;background:#161d35;border:2px solid #facc15;border-radius:20px">
+  <h2 id="cdTitle">🎆 Countdown to New Year's 🎆</h2>
+  <div id="cd" style="display:flex;justify-content:center;gap:4vw"></div>
+</div>
+<script>
+(function () {
+  const end = new Date(2027, 0, 1); // midnight on Jan 1, 2027
+  let timer;
+  function tick() {
+    const left = Math.max(0, end - new Date());
+    const parts = [
+      ["Days", Math.floor(left / 86400000)],
+      ["Hours", Math.floor(left / 3600000) % 24],
+      ["Mins", Math.floor(left / 60000) % 60],
+      ["Secs", Math.floor(left / 1000) % 60]
+    ];
+    document.getElementById("cd").innerHTML = parts.map(([label, n]) =>
+      `<div><div style="font-size:clamp(2.4rem,11vw,6rem);font-weight:bold;color:#facc15">${String(n).padStart(2, "0")}</div>${label}</div>`
+    ).join("");
+    if (left === 0) {
+      document.getElementById("cdTitle").textContent = "🎉 Happy New Year! 🎉";
+      clearInterval(timer);
+    }
+  }
+  timer = setInterval(tick, 1000);
+  tick();
+})();
+</script>
+   <h1>Who's on top?</h1>
     <p class="center muted">13 players. One leaderboard.</p>
     <div class="grid" id="stats"></div>
     <h2>🏆 Top 3</h2>
